@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dunia Kata Sarawak</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --jungle: #1a3a2a;
+    --moss: #2d6a4f;
+    --leaf: #52b788;
+    --gold: #e9c46a;
+    --orange: #f4a261;
+    --red: #e63946;
+    --cream: #fefae0;
+    --dark: #0d1f17;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--jungle);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated jungle background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(82,183,136,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(233,196,106,0.06) 0%, transparent 50%),
+      linear-gradient(160deg, #0d1f17 0%, #1a3a2a 50%, #0d2b1a 100%);
+    z-index: 0;
+  }
+
+  /* Floating leaves */
+  .leaf-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .leaf-bg span {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0.12;
+    animation: floatLeaf linear infinite;
+  }
+  @keyframes floatLeaf {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.12; }
+    90% { opacity: 0.08; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ===== SCREEN 1: REGISTRATION ===== */
+  .reg-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(82,183,136,0.3);
+    border-radius: 24px;
+    padding: 40px 36px;
+    max-width: 480px;
+    width: 100%;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+
+  .game-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(233,196,106,0.4);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .game-subtitle {
+    color: var(--leaf);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .emoji-banner {
+    font-size: 2.4rem;
+    margin: 12px 0 24px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .field-group {
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .field-group label {
+    display: block;
+    color: var(--leaf);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .field-group input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(82,183,136,0.3);
+    border-radius: 10px;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .field-group input:focus {
+    border-color: var(--leaf);
+    background: rgba(82,183,136,0.1);
+  }
+  .field-group input::placeholder { color: rgba(255,255,255,0.35); }
+
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    border: none;
+    border-radius: 12px;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    box-shadow: 0 6px 20px rgba(45,106,79,0.5);
+  }
+  .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(45,106,79,0.6); }
+  .btn-main:active { transform: translateY(0); }
+
+  /* ===== SCREEN 2: GAME ===== */
+  #gameScreen {
+    justify-content: flex-start;
+    padding: 0;
+  }
+
+  .game-header {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border-bottom: 1px solid rgba(82,183,136,0.2);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .player-avatar {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .player-name { color: var(--cream); font-size: 0.9rem; font-weight: 700; }
+
+  .score-box {
+    background: rgba(233,196,106,0.15);
+    border: 1px solid rgba(233,196,106,0.4);
+    border-radius: 8px;
+    padding: 6px 14px;
+    text-align: center;
+  }
+  .score-label { color: var(--gold); font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .score-num { color: var(--gold); font-size: 1.3rem; font-weight: 800; line-height: 1; }
+
+  .lives-box { display: flex; align-items: center; gap: 6px; }
+  .life-icon { font-size: 1.4rem; transition: all 0.3s; }
+  .life-icon.lost { filter: grayscale(1); opacity: 0.3; }
+
+  /* NYAWA BAR */
+  .nyawa-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .nyawa-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease, background 0.5s ease;
+    background: linear-gradient(90deg, var(--leaf), var(--gold));
+  }
+
+  /* GAME CONTENT */
+  .game-content {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* IMAGE CARD */
+  .image-card {
+    width: 100%;
+    height: 200px;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 20px;
+    border: 1px solid rgba(82,183,136,0.25);
+    background: rgba(0,0,0,0.3);
+  }
+  .image-card .img-bg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+  .image-card .img-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    color: var(--cream);
+    padding: 12px 16px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* QUESTION */
+  .q-badge {
+    display: inline-block;
+    background: rgba(244,162,97,0.2);
+    border: 1px solid rgba(244,162,97,0.5);
+    color: var(--orange);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    color: var(--cream);
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .q-hint {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.82rem;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* LETTER BOXES */
+  .word-display {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .letter-box {
+    width: 46px; height: 52px;
+    border-bottom: 3px solid rgba(82,183,136,0.6);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    position: relative;
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.04);
+  }
+  .letter-box.filled {
+    border-color: var(--leaf);
+    background: rgba(82,183,136,0.1);
+    animation: popIn 0.2s ease;
+  }
+  .letter-box.correct { border-color: var(--leaf); color: var(--leaf); background: rgba(82,183,136,0.15); }
+  .letter-box.wrong { border-color: var(--red); color: var(--red); background: rgba(230,57,70,0.1); animation: shake 0.4s; }
+  .letter-box.space { border-bottom-color: transparent; background: transparent; width: 16px; }
+
+  @keyframes popIn { 0% { transform: scale(0.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+
+  /* KEYBOARD */
+  .keyboard {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto 20px;
+  }
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .kb-key {
+    padding: 10px 8px;
+    min-width: 34px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 7px;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-transform: uppercase;
+  }
+  .kb-key:hover { background: rgba(82,183,136,0.3); border-color: var(--leaf); }
+  .kb-key:active { transform: scale(0.92); }
+  .kb-key.used-correct { background: rgba(82,183,136,0.25); border-color: var(--leaf); color: var(--leaf); pointer-events: none; }
+  .kb-key.used-wrong { background: rgba(230,57,70,0.2); border-color: var(--red); color: var(--red); opacity: 0.5; pointer-events: none; }
+  .kb-key.delete { min-width: 50px; background: rgba(230,57,70,0.15); border-color: rgba(230,57,70,0.3); }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-semak {
+    padding: 12px 32px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border: none;
+    border-radius: 10px;
+    color: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(233,196,106,0.35);
+  }
+  .btn-semak:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(233,196,106,0.45); }
+  .btn-padam {
+    padding: 12px 20px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-padam:hover { background: rgba(230,57,70,0.2); border-color: var(--red); }
+
+  /* FEEDBACK */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .feedback-overlay.show { opacity: 1; pointer-events: all; }
+  .feedback-card {
+    background: linear-gradient(135deg, #1a3a2a, #0d2b1a);
+    border: 2px solid;
+    border-radius: 24px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+    transform: scale(0.85);
+    transition: transform 0.3s;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .feedback-overlay.show .feedback-card { transform: scale(1); }
+  .feedback-card.win { border-color: var(--leaf); }
+  .feedback-card.lose { border-color: var(--red); }
+  .feedback-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .feedback-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+  .feedback-card.win .feedback-title { color: var(--leaf); }
+  .feedback-card.lose .feedback-title { color: var(--red); }
+  .feedback-word { color: var(--gold); font-size: 1.3rem; font-weight: 800; letter-spacing: 3px; margin-bottom: 6px; }
+  .feedback-msg { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 24px; }
+  .btn-next {
+    padding: 12px 36px;
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    border: none;
+    border-radius: 10px;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(45,106,79,0.5);
+  }
+  .btn-next:hover { transform: translateY(-2px); }
+
+  /* GAME OVER */
+  .gameover-card {
+    background: linear-gradient(135deg, #1a0a0a, #2a0d0d);
+    border: 2px solid var(--red);
+    border-radius: 24px;
+    padding: 40px 36px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(230,57,70,0.2);
+  }
+  .gameover-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .gameover-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2rem;
+    color: var(--red);
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(230,57,70,0.5);
+  }
+  .gameover-score { color: var(--gold); font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .gameover-msg { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.6; }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .progress-label { color: rgba(255,255,255,0.5); font-size: 0.75rem; white-space: nowrap; }
+  .progress-bar {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* LEVEL BADGE */
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(244,162,97,0.15);
+    border: 1px solid rgba(244,162,97,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    color: var(--orange);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(26,58,42,0.95);
+    border: 1px solid rgba(82,183,136,0.4);
+    color: var(--cream);
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* CONFETTI particles */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 250;
+    animation: confettiFall 1.2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* DIVIDER */
+  .divider {
+    text-align: center;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .q-counter { color: rgba(255,255,255,0.45); font-size: 0.8rem; text-align: right; margin-bottom: 4px; }
+
+  @media (max-width: 400px) {
+    .letter-box { width: 38px; height: 44px; font-size: 1.2rem; }
+    .kb-key { min-width: 28px; padding: 8px 4px; font-size: 0.8rem; }
+    .reg-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating leaves background -->
+<div class="leaf-bg" id="leafBg"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-card" id="feedbackCard">
+    <div class="feedback-emoji" id="feedbackEmoji"></div>
+    <div class="feedback-title" id="feedbackTitle"></div>
+    <div class="feedback-word" id="feedbackWord"></div>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+    <button class="btn-next" onclick="nextQuestion()">Seterusnya ➜</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 1: REGISTRATION ===== -->
+<div class="screen active" id="regScreen">
+  <div class="reg-card">
+    <div class="game-logo">Dunia Kata</div>
+    <div class="game-subtitle">🌿 Sarawak Edition 🌿</div>
+    <div class="emoji-banner">🦅 🌺 🐒 🌿 🦎 🌸 🐆</div>
+
+    <div class="divider">Masukkan Maklumat Anda</div>
+
+    <div class="field-group">
+      <label>Nama Anda *</label>
+      <input type="text" id="playerName" placeholder="cth: Ahmad Sarawakian" maxlength="30">
+    </div>
+    <div class="field-group">
+      <label>E-mel (pilihan)</label>
+      <input type="email" id="playerEmail" placeholder="cth: ahmad@email.com">
+    </div>
+
+    <button class="btn-main" onclick="startGame()">🎮 Mulakan Permainan!</button>
+
+    <div class="divider" style="margin-top:20px">Tentang Permainan</div>
+    <p style="color:rgba(255,255,255,0.45);font-size:0.78rem;line-height:1.7;text-align:left">
+      🦜 Teka kata berkaitan <strong style="color:var(--leaf)">Sarawak</strong> — haiwan, alam &amp; flora.<br>
+      ❤️ 3 kesilapan = Permainan tamat.<br>
+      ⬆️ Soalan semakin mencabar setiap peringkat.<br>
+      🏆 Kumpul markah setinggi mungkin!
+    </p>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: GAME ===== -->
+<div class="screen" id="gameScreen">
+
+  <!-- STICKY HEADER -->
+  <div class="game-header">
+    <div class="header-top">
+      <div class="player-info">
+        <div class="player-avatar">🌿</div>
+        <div>
+          <div class="player-name" id="displayName">Pemain</div>
+          <div style="color:rgba(255,255,255,0.4);font-size:0.7rem" id="displayEmail"></div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-label">Markah</div>
+        <div class="score-num" id="scoreDisplay">0</div>
+      </div>
+      <div class="lives-box" id="livesDisplay">
+        <span class="life-icon">❤️</span>
+        <span class="life-icon">❤️</span>
+        <span class="life-icon">❤️</span>
+      </div>
+    </div>
+    <!-- NYAWA BAR -->
+    <div class="nyawa-bar-wrap">
+      <div class="nyawa-bar-fill" id="nyawaBar" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- GAME CONTENT -->
+  <div class="game-content">
+
+    <div class="level-badge" id="levelBadge">⭐ Tahap 1 — Pemula</div>
+    <div class="progress-wrap">
+      <div class="progress-label">Kemajuan</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label" id="progressText">0/100</div>
+    </div>
+
+    <!-- IMAGE CARD -->
+    <div class="image-card" id="imageCard">
+      <div class="img-bg" id="imageArea">
+        <span id="questionEmoji" style="font-size:5rem">🌿</span>
+      </div>
+      <div class="img-label" id="imageLabel">HAIWAN SARAWAK</div>
+    </div>
+
+    <div class="q-counter" id="qCounter">Soalan 1 / 20</div>
+    <div class="q-badge" id="categoryBadge">🦜 HAIWAN</div>
+    <div class="q-text" id="questionText">Apakah nama haiwan ini?</div>
+    <div class="q-hint" id="hintText">Petunjuk: ia terbang...</div>
+
+    <!-- WORD DISPLAY (empty boxes) -->
+    <div class="word-display" id="wordDisplay"></div>
+
+    <!-- KEYBOARD -->
+    <div class="keyboard" id="keyboard"></div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-row">
+      <button class="btn-padam" onclick="deleteLastLetter()">⌫ Padam</button>
+      <button class="btn-semak" onclick="checkAnswer()">✓ Semak Jawapan</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: GAME OVER ===== -->
+<div class="screen" id="gameoverScreen">
+  <div class="gameover-card">
+    <div class="gameover-emoji" id="gameoverEmoji">💀</div>
+    <div class="gameover-title">PERMAINAN TAMAT</div>
+    <div class="gameover-score" id="gameoverScore">Markah Akhir: 0</div>
+    <div class="gameover-score" id="gameoverQNum">Soalan Dijawab: 0</div>
+    <div class="gameover-msg" id="gameoverMsg">Anda telah membuat 3 kesilapan. Cuba lagi!</div>
+    <br>
+    <button class="btn-main" onclick="restartGame()" style="max-width:260px;margin:0 auto;display:block">
+      🔄 Main Semula
+    </button>
+    <br>
+    <button class="btn-main" onclick="goToReg()" style="max-width:260px;margin:0 auto;display:block;background:linear-gradient(135deg,rgba(255,255,255,0.1),rgba(255,255,255,0.05));border:1px solid rgba(255,255,255,0.2)">
+      🏠 Halaman Utama
+    </button>
+  </div>
+</div>
+
+<script>
+// ===== AUDIO ENGINE =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function getACtx() {
+  if (!actx) actx = new AudioCtx();
+  return actx;
+}
+
+function playPop() {
+  try {
+    const ctx = getACtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(800, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    o.start(); o.stop(ctx.currentTime + 0.1);
+  } catch(e) {}
+}
+
+function playClap() {
+  try {
+    const ctx = getACtx();
+    // Multiple pops = clap
+    [0, 0.05, 0.10].forEach((t, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(200 + i * 50, ctx.currentTime + t);
+      g.gain.setValueAtTime(0.2, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.08);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.1);
+    });
+    // Melody ding
+    setTimeout(() => {
+      const ctx2 = getACtx();
+      [523, 659, 784].forEach((freq, i) => {
+        const o = ctx2.createOscillator();
+        const g = ctx2.createGain();
+        o.connect(g); g.connect(ctx2.destination);
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, ctx2.currentTime + i * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + i * 0.12 + 0.3);
+        o.start(ctx2.currentTime + i * 0.12);
+        o.stop(ctx2.currentTime + i * 0.12 + 0.35);
+      });
+    }, 100);
+  } catch(e) {}
+}
+
+function playWrong() {
+  try {
+    const ctx = getACtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(220, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.25);
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    o.start(); o.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function playKeyPress() {
+  try {
+    const ctx = getACtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 400 + Math.random() * 200;
+    g.gain.setValueAtTime(0.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    o.start(); o.stop(ctx.currentTime + 0.06);
+  } catch(e) {}
+}
+
+// ===== WORD DATABASE — SARAWAK (100 SOALAN) =====
+const questions = [
+
+  // ══════════════════════════════════════════
+  // TAHAP 1 — PEMULA (4–6 huruf, 35 soalan)
+  // ══════════════════════════════════════════
+
+  // HAIWAN TAHAP 1
+  { word: "RUSA", clue: "Haiwan mamalia bertanduk yang berbintik putih, hidup dalam kumpulan di hutan Sarawak.", hint: "Haiwan bertanduk berbintik, pemalu", emoji: "🦌", category: "🦌 HAIWAN", label: "HAIWAN BORNEO", bg: "#1a3a1a", level: 1 },
+  { word: "KURA", clue: "Haiwan reptilia yang membawa rumahnya sendiri di belakang, suka hidup di tepi sungai Sarawak.", hint: "Ia perlahan tapi gigih", emoji: "🐢", category: "🦎 HAIWAN", label: "REPTILIA SARAWAK", bg: "#0a2a1a", level: 1 },
+  { word: "IKAN", clue: "Makhluk air bersisik yang menjadi sumber makanan utama masyarakat Sarawak, ditangkap di sungai.", hint: "Hidup dalam air, ada sirip", emoji: "🐟", category: "🐟 HAIWAN", label: "HAIWAN AIR", bg: "#0a1a3a", level: 1 },
+  { word: "TIKUS", clue: "Mamalia kecil berekor panjang yang sering ditemui di hutan dan ladang Sarawak.", hint: "Kecil, berekor panjang, suka bijirin", emoji: "🐭", category: "🦌 HAIWAN", label: "MAMALIA KECIL", bg: "#2a1a0a", level: 1 },
+  { word: "KATAK", clue: "Amfibia yang melompat dan berbunyi kuat pada waktu malam di sawah dan hutan Sarawak.", hint: "Lompat! Berbunyi pada waktu hujan", emoji: "🐸", category: "🐸 HAIWAN", label: "AMFIBIA SARAWAK", bg: "#1a2a0a", level: 1 },
+  { word: "ULAT", clue: "Larva serangga yang berbentuk panjang, hidup dalam tanah atau pada daun tumbuhan di Sarawak.", hint: "Ia akan menjadi rama-rama", emoji: "🐛", category: "🦋 HAIWAN", label: "SERANGGA SARAWAK", bg: "#2a2a0a", level: 1 },
+  { word: "LEBAH", clue: "Serangga penghasil madu yang penting, terdapat banyak spesies di hutan hujan Sarawak.", hint: "Ia membuat madu yang manis", emoji: "🐝", category: "🦋 HAIWAN", label: "SERANGGA SARAWAK", bg: "#2a1a0a", level: 1 },
+  { word: "KIJANG", clue: "Sejenis rusa kecil berbadan tegap yang tinggal di hutan dan kawasan pinggir hutan Sarawak.", hint: "Ia berlari laju dan sangat pemalu", emoji: "🦌", category: "🦌 HAIWAN", label: "HAIWAN BORNEO", bg: "#1a3a1a", level: 1 },
+  { word: "MAWAS", clue: "Nama tempatan untuk haiwan yang dipanggil 'orang hutan' — primata besar berambut merah di Sarawak.", hint: "Berambut perang, pandai memanjat pokok", emoji: "🦧", category: "🦧 HAIWAN", label: "PRIMATA SARAWAK", bg: "#2a1a0a", level: 1 },
+  { word: "BUAYA", clue: "Reptilia berbahaya bergigi tajam yang hidup di sungai besar Sarawak, ditakuti penduduk.", hint: "Bergigi tajam, penjaga sungai", emoji: "🐊", category: "🦎 HAIWAN", label: "REPTILIA SARAWAK", bg: "#0a2a1a", level: 1 },
+  { word: "BURUNG", clue: "Makhluk berbulu yang boleh terbang, Sarawak mempunyai ratusan spesies yang menakjubkan.", hint: "Berbulu dan terbang di langit", emoji: "🦜", category: "🦜 HAIWAN", label: "BURUNG SARAWAK", bg: "#0a1a2a", level: 1 },
+  { word: "PENYU", clue: "Reptilia laut yang bertelur di pantai Sarawak, kini dilindungi kerana hampir pupus.", hint: "Haiwan laut berkelengkang, suka pantai", emoji: "🐢", category: "🐢 HAIWAN", label: "HAIWAN LAUT", bg: "#0a2a3a", level: 1 },
+
+  // FLORA TAHAP 1
+  { word: "ROTAN", clue: "Tumbuhan palma yang batangnya digunakan untuk membuat perabot dan bakul di Sarawak.", hint: "Batangnya panjang, dianyam jadi perabot", emoji: "🌿", category: "🌿 FLORA", label: "TUMBUHAN SARAWAK", bg: "#0a2a1a", level: 1 },
+  { word: "BULUH", clue: "Tumbuhan berbatang keras berongga yang tumbuh liar di Sarawak dan digunakan dalam banyak cara.", hint: "Batang berongga, hijau dan keras", emoji: "🎋", category: "🌿 FLORA", label: "TUMBUHAN LIAR", bg: "#1a3a1a", level: 1 },
+  { word: "RAMIN", clue: "Sejenis pokok kayu keras yang terkenal di Sarawak, kini dilindungi kerana hampir pupus.", hint: "Kayu keras berharga, dilindungi undang-undang", emoji: "🌲", category: "🌿 FLORA", label: "POKOK KAYU", bg: "#1a3a1a", level: 1 },
+  { word: "NIBONG", clue: "Sejenis palma liar yang daunnya dan batangnya digunakan untuk membina rumah tradisional Sarawak.", hint: "Palma liar untuk bina rumah", emoji: "🌴", category: "🌿 FLORA", label: "PALMA SARAWAK", bg: "#0a2a1a", level: 1 },
+  { word: "PANDAN", clue: "Tumbuhan beraroma wangi yang daunnya digunakan untuk memasak dan menganyam di Sarawak.", hint: "Daunnya wangi untuk masak dan anyam", emoji: "🌿", category: "🌿 FLORA", label: "TUMBUHAN MASAKAN", bg: "#1a2a0a", level: 1 },
+  { word: "BEMBAN", clue: "Tumbuhan berumpun yang tumbuh liar di tepi sungai Sarawak, daunnya digunakan untuk menganyam tikar.", hint: "Tumbuh tepi sungai, anyam tikar", emoji: "🌱", category: "🌿 FLORA", label: "TUMBUHAN LIAR", bg: "#0a2a1a", level: 1 },
+  { word: "KELADI", clue: "Tumbuhan berdaun besar dan lebar yang tumbuh liar di kawasan lembap tepi sungai Sarawak.", hint: "Daunnya besar seperti payung hijau", emoji: "🌿", category: "🌿 FLORA", label: "TUMBUHAN LIAR", bg: "#1a3a1a", level: 1 },
+  { word: "RESAM", clue: "Sejenis paku-pakis liar yang tumbuh meluas di kawasan belukar dan bukit di Sarawak.", hint: "Paku-pakis yang tumbuh di belukar", emoji: "🌿", category: "🌿 FLORA", label: "PAKU PAKIS", bg: "#1a2a0a", level: 1 },
+
+  // ALAM TAHAP 1
+  { word: "HUTAN", clue: "Kawasan luas dipenuhi pokok-pokok tinggi yang menjadi rumah kepada ribuan spesies hidupan liar Sarawak.", hint: "Kawasan hijau penuh pokok lebat", emoji: "🌳", category: "🌎 ALAM", label: "ALAM SARAWAK", bg: "#0d2b1a", level: 1 },
+  { word: "BUKIT", clue: "Tanah tinggi yang lebih rendah daripada gunung, banyak terdapat di pedalaman Sarawak.", hint: "Lebih rendah dari gunung, ada di pedalaman", emoji: "⛰️", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#0a1a2a", level: 1 },
+  { word: "TASIK", clue: "Kawasan air tawar semula jadi yang tenang, ada beberapa yang terkenal di Sarawak.", hint: "Kolam air besar semula jadi", emoji: "🏞️", category: "🌎 ALAM", label: "ALAM SARAWAK", bg: "#0a1a3a", level: 1 },
+  { word: "PANTAI", clue: "Kawasan tepi laut berpasir yang banyak terdapat di Sarawak, terkenal dengan pemandangan indah.", hint: "Tepi laut berpasir, boleh berenang", emoji: "🏖️", category: "🌎 ALAM", label: "PESISIR SARAWAK", bg: "#0a2a3a", level: 1 },
+  { word: "SUNGAI", clue: "Laluan air semula jadi yang panjang dan menjadi jalan pengangkutan utama di pedalaman Sarawak.", hint: "Laluan air utama di pedalaman Sarawak", emoji: "🏞️", category: "🌎 ALAM", label: "ALAM SEMULA JADI", bg: "#0a1a3a", level: 1 },
+  { word: "PULAU", clue: "Daratan yang dikelilingi air, Sarawak mempunyai beberapa pulau yang indah di Laut China Selatan.", hint: "Daratan kecil dikelilingi laut", emoji: "🏝️", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#0a2a3a", level: 1 },
+  { word: "GUNUNG", clue: "Tanah tinggi yang besar dan kukuh, Gunung Mulu adalah yang terkenal di Sarawak.", hint: "Lebih tinggi dari bukit, ada puncak", emoji: "🗻", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#1a1a3a", level: 1 },
+  { word: "LAUT", clue: "Kawasan air masin yang luas mengelilingi Sarawak di bahagian barat laut.", hint: "Air masin yang luas, tempat ikan hidup", emoji: "🌊", category: "🌎 ALAM", label: "ALAM SARAWAK", bg: "#0a1a3a", level: 1 },
+  { word: "BATU", clue: "Bahan keras semula jadi yang terdapat di sungai, gunung dan gua-gua terkenal di Sarawak.", hint: "Keras, pejal, dari dalam bumi", emoji: "🪨", category: "🌎 ALAM", label: "GEOLOGI SARAWAK", bg: "#2a2a2a", level: 1 },
+  { word: "TANAH", clue: "Permukaan bumi tempat tumbuhan hidup dan berkembang, penting bagi pertanian Sarawak.", hint: "Tempat pokok tumbuh berakar", emoji: "🌍", category: "🌎 ALAM", label: "ALAM SARAWAK", bg: "#2a1a0a", level: 1 },
+  { word: "HUJAN", clue: "Sarawak menerima hujan lebat sepanjang tahun menjadikannya salah satu kawasan paling basah di dunia.", hint: "Air turun dari langit, Sarawak selalu ada", emoji: "🌧️", category: "🌎 ALAM", label: "CUACA SARAWAK", bg: "#0a1a2a", level: 1 },
+  { word: "AWAN", clue: "Jisim wap air di langit yang selalu menyelimuti puncak-puncak gunung di Sarawak.", hint: "Putih atau kelabu di langit", emoji: "☁️", category: "🌎 ALAM", label: "CUACA SARAWAK", bg: "#1a2a3a", level: 1 },
+  { word: "GUA", clue: "Lubang semula jadi dalam batu kapur yang terkenal di Sarawak, contohnya Gua Niah dan Gua Mulu.", hint: "Lubang dalam batu, gelap di dalam", emoji: "🕳️", category: "🌎 ALAM", label: "GEOLOGI SARAWAK", bg: "#1a1a1a", level: 1 },
+  { word: "PASIR", clue: "Butiran halus di pantai dan tebing sungai Sarawak yang berwarna kekuningan.", hint: "Halus, ada di pantai dan tepi sungai", emoji: "🏖️", category: "🌎 ALAM", label: "ALAM SARAWAK", bg: "#2a1a0a", level: 1 },
+  { word: "POKOK", clue: "Tumbuhan berkayu yang tinggi menjulang membentuk kanopi hutan hujan tropika Sarawak yang lebat.", hint: "Tumbuhan besar, ada akar, batang, daun", emoji: "🌳", category: "🌿 FLORA", label: "FLORA SARAWAK", bg: "#0a2a1a", level: 1 },
+
+  // ══════════════════════════════════════════
+  // TAHAP 2 — SEDERHANA (6–8 huruf, 35 soalan)
+  // ══════════════════════════════════════════
+
+  // HAIWAN TAHAP 2
+  { word: "ENGGANG", clue: "Burung besar dengan paruh melengkung dan tanduk berwarna-warni, lambang kebanggaan Sarawak.", hint: "Burung besar, lambang Sarawak", emoji: "🦅", category: "🦜 BURUNG", label: "BURUNG SARAWAK", bg: "#0a1a2a", level: 2 },
+  { word: "BERUANG", clue: "Beruang Madu adalah haiwan terkecil dalam keluarga beruang, berasal dari hutan Borneo.", hint: "Suka makan madu, mamalia Borneo", emoji: "🐻", category: "🦌 HAIWAN", label: "MAMALIA BORNEO", bg: "#2a1a0a", level: 2 },
+  { word: "TENGGILING", clue: "Mamalia bersisik yang jarang ditemui, dilindungi kerana sering diburu secara haram di Sarawak.", hint: "Bersisik seperti naga, gulung diri bila takut", emoji: "🦔", category: "🦌 HAIWAN", label: "MAMALIA LANGKA", bg: "#1a2a0a", level: 2 },
+  { word: "WALI DADA", clue: "Burung penyanyi kecil yang terkenal dengan nyanyian merdunya di hutan-hutan Sarawak.", hint: "Burung kecil penyanyi merdu hutan", emoji: "🐦", category: "🦜 BURUNG", label: "BURUNG SARAWAK", bg: "#0a1a2a", level: 2 },
+  { word: "LANDAK", clue: "Mamalia berduri tajam yang tinggal di hutan dan kebun di seluruh Sarawak.", hint: "Badannya penuh duri tajam", emoji: "🦔", category: "🦌 HAIWAN", label: "MAMALIA SARAWAK", bg: "#2a1a0a", level: 2 },
+  { word: "BIAWAK", clue: "Reptilia besar berbentuk seperti buaya kecil yang hidup di tepi sungai dan kawasan berair Sarawak.", hint: "Seperti buaya kecil, lidah bercabang", emoji: "🦎", category: "🦎 HAIWAN", label: "REPTILIA SARAWAK", bg: "#0a2a1a", level: 2 },
+  { word: "TUPAI", clue: "Mamalia kecil berbulu ekor lebat yang melompat dari dahan ke dahan di hutan Sarawak.", hint: "Kecil, ekor lebat, lompat pokok ke pokok", emoji: "🐿️", category: "🦌 HAIWAN", label: "MAMALIA KECIL", bg: "#2a1a0a", level: 2 },
+  { word: "BEKANTAN", clue: "Monyet endemik Borneo yang dikenali dengan hidung panjang yang unik dan besar, hanya di Sarawak.", hint: "Monyet hidung panjang endemik Borneo", emoji: "🐒", category: "🦧 PRIMATA", label: "PRIMATA BORNEO", bg: "#2a1a0a", level: 2 },
+  { word: "HARIMAU BINTANG", clue: "Kucing besar berbintik comel yang merupakan kucing liar terbesar di Borneo, kini hampir pupus.", hint: "Kucing liar berbintik, terbesar Borneo", emoji: "🐆", category: "🐆 HAIWAN", label: "MAMALIA BESAR", bg: "#2a1a0a", level: 2 },
+  { word: "LABAH", clue: "Artropoda berkaki lapan yang membina jaring halus untuk menangkap mangsa di hutan Sarawak.", hint: "Berkaki lapan, buat sarang jaring", emoji: "🕷️", category: "🦋 HAIWAN", label: "SERANGGA SARAWAK", bg: "#1a0a2a", level: 2 },
+  { word: "KELIP KELIP", clue: "Serangga yang mengeluarkan cahaya berkelip pada waktu malam, cantik di tepi sungai Sarawak.", hint: "Serangga bercahaya pada malam hari", emoji: "✨", category: "🦋 HAIWAN", label: "SERANGGA SARAWAK", bg: "#0a0a2a", level: 2 },
+  { word: "KETAM", clue: "Haiwan berkaki sepuluh bercapit yang hidup di sungai dan kawasan bakau pesisir Sarawak.", hint: "Berkaki banyak dan bercapit", emoji: "🦀", category: "🐟 HAIWAN", label: "HAIWAN AIR", bg: "#0a2a3a", level: 2 },
+  { word: "UDANG", clue: "Haiwan air berbadan lembut yang menjadi makanan popular dan hidup di sungai serta laut Sarawak.", hint: "Haiwan air, enak dimakan, berkaki banyak", emoji: "🦐", category: "🐟 HAIWAN", label: "HAIWAN AIR", bg: "#0a1a3a", level: 2 },
+  { word: "MERBOK", clue: "Burung merpati kecil berbunyi lembut yang sering dipelihara dan didengari di kawasan Sarawak.", hint: "Burung merpati kecil, bunyi 'kuk kuk'", emoji: "🕊️", category: "🦜 BURUNG", label: "BURUNG SARAWAK", bg: "#1a1a3a", level: 2 },
+
+  // FLORA TAHAP 2
+  { word: "MERANTI", clue: "Pokok hutan tropika yang tinggi menjulang, menjadi kayu balak utama yang ditebang di Sarawak.", hint: "Pokok tinggi, kayu keras popular", emoji: "🌳", category: "🌿 FLORA", label: "KAYU BALAK", bg: "#1a3a1a", level: 2 },
+  { word: "RAFFLESIA", clue: "Bunga parasit terbesar di dunia yang hanya mekar beberapa hari sahaja, terdapat di Sarawak.", hint: "Bunga terbesar dunia, berbau busuk", emoji: "🌸", category: "🌿 FLORA", label: "FLORA LANGKA", bg: "#3a0a1a", level: 2 },
+  { word: "DURIAN", clue: "Raja buah-buahan yang terkenal dengan bau tajam tetapi rasa manis lazat, tumbuh meluas di Sarawak.", hint: "Raja buah, berduri, berbau kuat", emoji: "🍈", category: "🌿 FLORA", label: "BUAH SARAWAK", bg: "#2a2a0a", level: 2 },
+  { word: "RAMBUTAN", clue: "Buah merah berbulu lebat yang manis dan segar, popular di kalangan penduduk Sarawak.", hint: "Buah merah berbulu lebat dan manis", emoji: "🍒", category: "🌿 FLORA", label: "BUAH SARAWAK", bg: "#2a0a1a", level: 2 },
+  { word: "PISANG", clue: "Buah kuning yang popular, pokok pisang tumbuh meluas di kebun dan tepi hutan Sarawak.", hint: "Buah kuning, melengkung, manis", emoji: "🍌", category: "🌿 FLORA", label: "BUAH SARAWAK", bg: "#2a2a0a", level: 2 },
+  { word: "TEKALONG", clue: "Sejenis pokok buah liar yang buahnya dimakan oleh orang utan dan pelbagai haiwan hutan Sarawak.", hint: "Pokok buah liar, makanan orang utan", emoji: "🌳", category: "🌿 FLORA", label: "POKOK LIAR", bg: "#1a3a1a", level: 2 },
+  { word: "PAKIS", clue: "Tumbuhan paku-pakis yang tumbuh liar di lantai hutan Sarawak, ada yang boleh dimakan.", hint: "Paku-pakis, boleh dimakan, tumbuh liar", emoji: "🌿", category: "🌿 FLORA", label: "TUMBUHAN LIAR", bg: "#0a2a1a", level: 2 },
+  { word: "ANGGREK", clue: "Bunga orkid yang cantik dan eksotik, Sarawak mempunyai ratusan spesies anggrek liar yang indah.", hint: "Bunga cantik eksotik, ada ratusan spesies", emoji: "🌺", category: "🌿 FLORA", label: "BUNGA SARAWAK", bg: "#2a0a2a", level: 2 },
+  { word: "BERTAM", clue: "Sejenis palma berdaun panjang yang tumbuh liar di hutan Sarawak, daunnya digunakan membuat atap.", hint: "Palma berdaun panjang, buat atap", emoji: "🌴", category: "🌿 FLORA", label: "PALMA SARAWAK", bg: "#0a2a1a", level: 2 },
+  { word: "KAPUR", clue: "Pokok kapur adalah salah satu pokok tertinggi di Sarawak, menghasilkan kapur barus semula jadi.", hint: "Pokok tinggi, hasilkan kapur barus", emoji: "🌲", category: "🌿 FLORA", label: "POKOK KAYU", bg: "#1a3a1a", level: 2 },
+
+  // ALAM TAHAP 2
+  { word: "BAKAU", clue: "Pokok yang tumbuh di tepi pantai kawasan berair masin, menjadi habitat penting di pesisir Sarawak.", hint: "Pokok tepi laut, akar mencengkam", emoji: "🌿", category: "🌎 ALAM", label: "ALAM PESISIR", bg: "#0a2a1a", level: 2 },
+  { word: "BATANG REJANG", clue: "Sungai terpanjang di Malaysia yang mengalir melalui jantung Sarawak, menghubungkan pedalaman.", hint: "Sungai terpanjang Malaysia di Sarawak", emoji: "🏞️", category: "🌎 ALAM", label: "SUNGAI SARAWAK", bg: "#0a1a3a", level: 2 },
+  { word: "BORNEO", clue: "Pulau ketiga terbesar di dunia yang menempatkan Sarawak, Sabah, Brunei dan Kalimantan.", hint: "Pulau besar, rumah kepada Sarawak", emoji: "🏝️", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#0a1a2a", level: 2 },
+  { word: "GAMBUT", clue: "Tanah paya yang kaya dengan bahan organik, merupakan ekosistem penting di Sarawak.", hint: "Tanah paya gelap, kaya karbon", emoji: "🌍", category: "🌎 ALAM", label: "EKOSISTEM SARAWAK", bg: "#1a1a0a", level: 2 },
+  { word: "MANGROVE", clue: "Hutan bakau yang merupakan ekosistem pesisir penting di Sarawak, melindungi pantai dari hakisan.", hint: "Hutan pesisir melindungi pantai", emoji: "🌿", category: "🌎 ALAM", label: "EKOSISTEM SARAWAK", bg: "#0a2a1a", level: 2 },
+  { word: "KARANG", clue: "Ekosistem bawah laut yang kaya biodiversiti, terdapat di perairan Sarawak yang jernih.", hint: "Batu cantik di bawah laut, penuh ikan warna-warni", emoji: "🐠", category: "🌎 ALAM", label: "ALAM LAUT", bg: "#0a1a3a", level: 2 },
+  { word: "EMPURAU", clue: "Ikan sungai premium paling berharga di Sarawak, hidup di kawasan hulu sungai berair bersih.", hint: "Ikan sungai paling mahal di Sarawak", emoji: "🐟", category: "🐟 HAIWAN", label: "IKAN SARAWAK", bg: "#0a1a3a", level: 2 },
+  { word: "KUBAH", clue: "Taman negara di Sarawak yang terkenal dengan ekosistem hutan gambut dan hidupan liarnya yang unik.", hint: "Taman negara paya gambut Sarawak", emoji: "🌳", category: "🌎 ALAM", label: "TAMAN NEGARA", bg: "#1a2a0a", level: 2 },
+  { word: "SIMILAJAU", clue: "Taman Negara di Sarawak yang terkenal dengan pantai yang cantik dan hutan hijau di tepi laut.", hint: "Taman negara pantai di Sarawak", emoji: "🏖️", category: "🌎 ALAM", label: "TAMAN NEGARA", bg: "#0a2a3a", level: 2 },
+  { word: "NIAH", clue: "Gua terkenal di Sarawak yang menyimpan sejarah manusia purba berusia 40,000 tahun, tapak warisan.", hint: "Gua bersejarah, 40,000 tahun lalu", emoji: "🕳️", category: "🌎 ALAM", label: "GUA SARAWAK", bg: "#1a1a1a", level: 2 },
+  { word: "KENYIR", clue: "Nama sebuah kawasan di Sarawak yang dikenali dengan ekosistem paya gambut yang unik.", hint: "Kawasan paya gambut unik Sarawak", emoji: "🌿", category: "🌎 ALAM", label: "EKOSISTEM SARAWAK", bg: "#1a2a0a", level: 2 },
+
+  // ══════════════════════════════════════════
+  // TAHAP 3 — PAKAR (7+ huruf, 30 soalan)
+  // ══════════════════════════════════════════
+
+  // HAIWAN TAHAP 3
+  { word: "ORANGUTAN", clue: "Primata besar berbulu merah yang merupakan haiwan paling terancam di Borneo dan Sarawak.", hint: "Manusia hutan merah, primata paling pintar", emoji: "🦧", category: "🦧 PRIMATA", label: "PRIMATA BORNEO", bg: "#2a1a0a", level: 3 },
+  { word: "SELADANG", clue: "Banteng atau lembu hutan gergasi yang merupakan mamalia terbesar di daratan Borneo Sarawak.", hint: "Lembu liar gergasi terbesar Borneo", emoji: "🐂", category: "🦌 HAIWAN", label: "MAMALIA BESAR", bg: "#1a2a0a", level: 3 },
+  { word: "BABI RUSA", clue: "Mamalia berkuku yang menakjubkan, babi liar bertaring melengkung yang dijumpai di hutan Borneo.", hint: "Babi liar dengan taring panjang melengkung", emoji: "🐗", category: "🦌 HAIWAN", label: "MAMALIA BORNEO", bg: "#2a1a0a", level: 3 },
+  { word: "SAWA BATIK", clue: "Ular sawa bermotif cantik seperti batik yang merupakan antara ular terpanjang di Asia Tenggara.", hint: "Ular sawa bermotif indah dan sangat panjang", emoji: "🐍", category: "🦎 HAIWAN", label: "REPTILIA BORNEO", bg: "#1a0a1a", level: 3 },
+  { word: "KUCING BATU", clue: "Kucing liar kecil berbintik yang merupakan spesies endemik Borneo, sangat jarang ditemui.", hint: "Kucing liar endemik Borneo, sangat pemalu", emoji: "🐱", category: "🐆 HAIWAN", label: "MAMALIA ENDEMIK", bg: "#2a1a0a", level: 3 },
+  { word: "MUSANG PULUT", clue: "Musang pemakan buah-buahan yang terkenal dalam industri kopi luwak, hidup di hutan Sarawak.", hint: "Musang yang hasilkan kopi mahal", emoji: "🦡", category: "🦌 HAIWAN", label: "MAMALIA SARAWAK", bg: "#1a1a0a", level: 3 },
+  { word: "TARSIER", clue: "Primata kecil bermata besar bulat yang hanya ada di Borneo, aktif pada waktu malam.", hint: "Primata kecil bermata besar, aktif malam", emoji: "🐒", category: "🦧 PRIMATA", label: "PRIMATA ENDEMIK", bg: "#0a0a2a", level: 3 },
+  { word: "IRRAWADDY", clue: "Lumba-lumba spesies langka yang hidup di air tawar sungai besar Sarawak, hampir pupus.", hint: "Lumba-lumba sungai yang sangat langka", emoji: "🐬", category: "🌊 HAIWAN", label: "HAIWAN AIR", bg: "#0a1a3a", level: 3 },
+  { word: "HELANG BONDOL", clue: "Helang kepala putih yang menjadi simbol nasional Malaysia, sering dilihat di langit Sarawak.", hint: "Helang kepala putih, simbol nasional", emoji: "🦅", category: "🦜 BURUNG", label: "HELANG SARAWAK", bg: "#0a1a2a", level: 3 },
+  { word: "BEKANTAN", clue: "Monyet hidung panjang yang hanya ditemui di Borneo, hidungnya yang besar adalah ciri uniknya.", hint: "Monyet hidung besar unik hanya di Borneo", emoji: "🐒", category: "🦧 PRIMATA", label: "PRIMATA ENDEMIK", bg: "#2a1a0a", level: 3 },
+  { word: "PELANDUK KANCIL", clue: "Mamalia terkecil berkuku di dunia yang hidup di hutan Sarawak, saiznya seperti kucing kecil.", hint: "Rusa terkecil dunia, saiz kucing", emoji: "🦌", category: "🦌 HAIWAN", label: "MAMALIA KECIL", bg: "#1a2a0a", level: 3 },
+  { word: "KUAU RAJA", clue: "Burung merak Borneo yang mempunyai bulu ekor panjang cantik bermotif 'mata', hanya di Sarawak.", hint: "Merak Borneo berbulu ekor cantik", emoji: "🦚", category: "🦜 BURUNG", label: "BURUNG EKSOTIK", bg: "#0a1a2a", level: 3 },
+
+  // FLORA TAHAP 3
+  { word: "NEPENTHES", clue: "Pokok periuk kera — tumbuhan karnivor yang menangkap dan mencerna serangga dalam periuknya.", hint: "Tumbuhan karnivor yang makan serangga", emoji: "🪴", category: "🌿 FLORA", label: "TUMBUHAN LANGKA", bg: "#2a0a2a", level: 3 },
+  { word: "BELIAN", clue: "Kayu besi — kayu paling keras dan tahan lama di Sarawak, dahulu digunakan membina jambatan.", hint: "Kayu besi, paling keras di Sarawak", emoji: "🌲", category: "🌿 FLORA", label: "KAYU KERAS", bg: "#1a1a0a", level: 3 },
+  { word: "TAPANG", clue: "Pokok gergasi tertinggi di hutan Sarawak, menjadi sarang lebah tualang dan tempat burung enggang bersarang.", hint: "Pokok tertinggi hutan, sarang lebah tualang", emoji: "🌳", category: "🌿 FLORA", label: "POKOK GERGASI", bg: "#0a2a0a", level: 3 },
+  { word: "NIBUNG BESAR", clue: "Palma gergasi yang tumbuh setinggi 30 meter di hutan gambut dan rawa Sarawak.", hint: "Palma gergasi setinggi 30 meter", emoji: "🌴", category: "🌿 FLORA", label: "PALMA GERGASI", bg: "#0a2a1a", level: 3 },
+  { word: "GAHARU", clue: "Pokok penghasil resin wangi yang sangat berharga dan dicari-cari di hutan Sarawak untuk dibuat wangian.", hint: "Pokok resin wangi, paling berharga di hutan", emoji: "🌲", category: "🌿 FLORA", label: "POKOK BERHARGA", bg: "#2a1a0a", level: 3 },
+  { word: "JELUTUNG", clue: "Pokok yang menghasilkan getah putih semula jadi, dahulu penting dalam industri getah Sarawak.", hint: "Pokok getah putih semula jadi", emoji: "🌳", category: "🌿 FLORA", label: "POKOK KAYU", bg: "#1a2a0a", level: 3 },
+  { word: "TENGKAWANG", clue: "Pokok yang menghasilkan biji berminyak tinggi, digunakan membuat mentega dan produk industri dari Sarawak.", hint: "Biji berminyak, buat mentega sarawak", emoji: "🌳", category: "🌿 FLORA", label: "POKOK BUAH", bg: "#1a3a0a", level: 3 },
+  { word: "PITCHER PLANT", clue: "Tumbuhan berbentuk piala atau kendi yang merangkap serangga sebagai sumber makanannya di Sarawak.", hint: "Tumbuhan kendi yang memerangkap serangga", emoji: "🪴", category: "🌿 FLORA", label: "TUMBUHAN UNIK", bg: "#2a0a2a", level: 3 },
+  { word: "KERANGAS", clue: "Ekosistem hutan istimewa di tanah berpasir putih di Sarawak dengan pokok-pokok kerdil yang unik.", hint: "Hutan unik tanah pasir putih Sarawak", emoji: "🌿", category: "🌎 ALAM", label: "EKOSISTEM UNIK", bg: "#1a1a0a", level: 3 },
+
+  // ALAM / GEOGRAFI TAHAP 3
+  { word: "KELINGKANG", clue: "Banjaran gunung di sempadan Sarawak dan Kalimantan yang menjadi kawasan biodiversiti tertinggi.", hint: "Banjaran gunung perbatasan Sarawak-Kalimantan", emoji: "⛰️", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#0a1a3a", level: 3 },
+  { word: "GUNUNG MULU", clue: "Taman Negara Warisan UNESCO di Sarawak yang terkenal dengan gua-gua terbesar dan hutan hujannya.", hint: "Warisan UNESCO, gua terbesar di Sarawak", emoji: "🗻", category: "🌎 ALAM", label: "WARISAN SARAWAK", bg: "#0a1a2a", level: 3 },
+  { word: "BAKO", clue: "Taman Negara tertua di Sarawak yang terkenal dengan bekantan, hutan bakau dan pantai yang indah.", hint: "Taman Negara tertua, rumah bekantan", emoji: "🏞️", category: "🌎 ALAM", label: "TAMAN NEGARA", bg: "#0a2a1a", level: 3 },
+  { word: "LANJAK ENTIMAU", clue: "Kawasan perlindungan hidupan liar terbesar di Sarawak, rumah kepada orang utan dan hidupan liar lain.", hint: "Perlindungan hidupan liar terbesar Sarawak", emoji: "🌳", category: "🌎 ALAM", label: "KAWASAN PERLINDUNGAN", bg: "#0a2a0a", level: 3 },
+  { word: "BATANG LUPAR", clue: "Sungai di Sarawak yang terkenal dengan fenomena ombak bono — ombak pasang luar biasa yang menakjubkan.", hint: "Sungai terkenal dengan ombak bono", emoji: "🏞️", category: "🌎 ALAM", label: "SUNGAI SARAWAK", bg: "#0a1a3a", level: 3 },
+  { word: "TALANG SATANG", clue: "Taman Negara Laut di Sarawak yang merupakan kawasan perlindungan penyu terkenal.", hint: "Taman laut, kawasan perlindungan penyu", emoji: "🐢", category: "🌎 ALAM", label: "TAMAN LAUT", bg: "#0a2a3a", level: 3 },
+  { word: "BUKIT LIMA", clue: "Hutan simpan di Kuching, Sarawak yang menjadi kawasan hijau penting dalam kawasan bandar.", hint: "Hutan simpan bandar di Kuching", emoji: "⛰️", category: "🌎 ALAM", label: "HUTAN SIMPAN", bg: "#1a2a0a", level: 3 },
+  { word: "PAYA GAMBUT", clue: "Ekosistem tanah paya yang kaya dengan simpanan karbon, salah satu yang terluas di Sarawak.", hint: "Ekosistem paya kaya karbon di Sarawak", emoji: "🌿", category: "🌎 ALAM", label: "EKOSISTEM SARAWAK", bg: "#1a1a0a", level: 3 },
+  { word: "BUKIT MERSING", clue: "Bukit terkenal di kawasan pedalaman Sarawak yang menjadi habitat pelbagai spesies hidupan liar.", hint: "Bukit habitat hidupan liar pedalaman", emoji: "⛰️", category: "🌎 ALAM", label: "GEOGRAFI SARAWAK", bg: "#0a1a2a", level: 3 },
+  { word: "SEMENGOH", clue: "Pusat Pemulihan Orang Utan di Sarawak yang terkenal di seluruh dunia, di Kuching.", hint: "Pusat pemulihan orang utan di Kuching", emoji: "🦧", category: "🌎 ALAM", label: "PEMULIHARAAN", bg: "#2a1a0a", level: 3 },
+];
+
+// ===== GAME STATE =====
+let state = {
+  name: '', email: '',
+  currentQ: 0, score: 0, lives: 3,
+  currentInput: [], maxLives: 3,
+  answered: 0, isChecking: false,
+  shuffledQ: []
+};
+
+// ===== LEAF BACKGROUND =====
+function initLeaves() {
+  const bg = document.getElementById('leafBg');
+  const icons = ['🌿','🍃','🌱','🍀','🌺','🌸'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('span');
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (8 + Math.random() * 12) + 's';
+    el.style.animationDelay = (Math.random() * 15) + 's';
+    el.style.fontSize = (0.8 + Math.random() * 1.5) + 'rem';
+    bg.appendChild(el);
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg, duration = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ===== START GAME =====
+function startGame() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { showToast('⚠️ Sila masukkan nama anda!'); return; }
+  state.name = name;
+  state.email = document.getElementById('playerEmail').value.trim();
+  resetState();
+  document.getElementById('displayName').textContent = name;
+  document.getElementById('displayEmail').textContent = state.email || '';
+  showScreen('gameScreen');
+  loadQuestion();
+}
+
+function resetState() {
+  // Shuffle questions
+  state.shuffledQ = [...questions].sort(() => Math.random() - 0.5);
+  state.currentQ = 0;
+  state.score = 0;
+  state.lives = 3;
+  state.answered = 0;
+  state.currentInput = [];
+  state.isChecking = false;
+  updateScoreDisplay();
+  updateLivesDisplay();
+}
+
+// ===== LOAD QUESTION =====
+function loadQuestion() {
+  if (state.currentQ >= state.shuffledQ.length) {
+    showVictory(); return;
+  }
+  const q = state.shuffledQ[state.currentQ];
+  state.currentInput = [];
+  state.isChecking = false;
+
+  // Level badge
+  const lvlNames = { 1: '⭐ Tahap 1 — Pemula', 2: '⭐⭐ Tahap 2 — Sederhana', 3: '⭐⭐⭐ Tahap 3 — Pakar' };
+  document.getElementById('levelBadge').textContent = lvlNames[q.level] || '⭐';
+
+  // Progress
+  const pct = (state.currentQ / state.shuffledQ.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = state.currentQ + '/' + state.shuffledQ.length;
+  document.getElementById('qCounter').textContent = `Soalan ${state.currentQ + 1} / ${state.shuffledQ.length}`;
+
+  // Image card
+  document.getElementById('questionEmoji').textContent = q.emoji;
+  document.getElementById('imageLabel').textContent = q.label;
+  document.getElementById('imageArea').style.background = q.bg;
+
+  // Question
+  document.getElementById('categoryBadge').textContent = q.category;
+  document.getElementById('questionText').textContent = q.clue;
+  document.getElementById('hintText').textContent = '💡 Petunjuk: ' + q.hint;
+
+  // Word display (empty boxes)
+  renderWordBoxes(q.word, []);
+
+  // Keyboard
+  renderKeyboard();
+}
+
+function renderWordBoxes(word, input) {
+  const container = document.getElementById('wordDisplay');
+  container.innerHTML = '';
+  const letters = word.split('');
+  letters.forEach((l, i) => {
+    const box = document.createElement('div');
+    if (l === ' ') {
+      box.className = 'letter-box space';
+    } else {
+      box.className = 'letter-box';
+      box.id = `box-${i}`;
+      const filled = input[i] !== undefined ? input[i] : '';
+      box.textContent = filled;
+      if (filled) box.classList.add('filled');
+    }
+    container.appendChild(box);
+  });
+}
+
+function renderKeyboard() {
+  const rows = [
+    ['Q','W','E','R','T','Y','U','I','O','P'],
+    ['A','S','D','F','G','H','J','K','L'],
+    ['Z','X','C','V','B','N','M']
+  ];
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  rows.forEach(row => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'kb-row';
+    row.forEach(l => {
+      const btn = document.createElement('button');
+      btn.className = 'kb-key';
+      btn.id = 'key-' + l;
+      btn.textContent = l;
+      btn.onclick = () => { playKeyPress(); pressLetter(l); };
+      rowDiv.appendChild(btn);
+    });
+    kb.appendChild(rowDiv);
+  });
+}
+
+// ===== LETTER INPUT =====
+function getWordLetters() {
+  const q = state.shuffledQ[state.currentQ];
+  return q.word.split('').filter(l => l !== ' ');
+}
+
+function pressLetter(l) {
+  if (state.isChecking) return;
+  const q = state.shuffledQ[state.currentQ];
+  const word = q.word;
+  // Find next empty non-space slot
+  let slot = -1;
+  let count = 0;
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] === ' ') continue;
+    if (state.currentInput[count] === undefined) { slot = i; break; }
+    count++;
+  }
+  if (slot === -1) return; // Full
+
+  // Map letter index to input array index
+  let inputIdx = 0;
+  for (let i = 0; i <= slot; i++) { if (word[i] !== ' ') { if (i < slot) inputIdx++; } }
+  // Actually just push to array
+  state.currentInput.push(l);
+
+  // Re-render boxes
+  renderWordBoxesFromInput(word, state.currentInput);
+  playPop();
+}
+
+function renderWordBoxesFromInput(word, input) {
+  const container = document.getElementById('wordDisplay');
+  let inputIdx = 0;
+  container.querySelectorAll('.letter-box').forEach((box, i) => {
+    if (box.classList.contains('space')) return;
+    const val = input[inputIdx] || '';
+    box.textContent = val;
+    box.className = 'letter-box' + (val ? ' filled' : '');
+    inputIdx++;
+  });
+}
+
+function deleteLastLetter() {
+  if (state.isChecking || state.currentInput.length === 0) return;
+  state.currentInput.pop();
+  const q = state.shuffledQ[state.currentQ];
+  renderWordBoxesFromInput(q.word, state.currentInput);
+  playKeyPress();
+}
+
+// ===== CHECK ANSWER =====
+function checkAnswer() {
+  if (state.isChecking) return;
+  const q = state.shuffledQ[state.currentQ];
+  const wordLetters = q.word.split('').filter(l => l !== ' ');
+  if (state.currentInput.length < wordLetters.length) {
+    showToast('✏️ Lengkapkan semua petak dulu!');
+    return;
+  }
+  state.isChecking = true;
+
+  const userWord = state.currentInput.join('').toUpperCase();
+  const correct = q.word.replace(/ /g, '').toUpperCase();
+
+  if (userWord === correct) {
+    // CORRECT!
+    showCorrectFeedback(q);
+    const pts = q.level * 100;
+    state.score += pts;
+    // Bonus lives if lucky
+    if (state.lives < 3 && Math.random() < 0.2) {
+      state.lives = Math.min(3, state.lives + 1);
+      updateLivesDisplay();
+      showToast('❤️ Bonus nyawa! +1');
+    }
+    updateScoreDisplay();
+    updateNyawaBar();
+    spawnConfetti();
+    playClap();
+  } else {
+    // WRONG!
+    showWrongFeedback(q);
+    state.lives--;
+    updateLivesDisplay();
+    updateNyawaBar();
+    playWrong();
+    if (state.lives <= 0) {
+      setTimeout(() => {
+        hideFeedback();
+        gameOver();
+      }, 2200);
+    }
+  }
+  state.answered++;
+}
+
+function showCorrectFeedback(q) {
+  const card = document.getElementById('feedbackCard');
+  card.className = 'feedback-card win';
+  document.getElementById('feedbackEmoji').textContent = '🎉';
+  document.getElementById('feedbackTitle').textContent = 'Betul! Syabas!';
+  document.getElementById('feedbackWord').textContent = q.word;
+  document.getElementById('feedbackMsg').textContent = `+${q.level * 100} Markah | Tahap ${q.level}`;
+  document.getElementById('feedbackOverlay').classList.add('show');
+}
+
+function showWrongFeedback(q) {
+  const card = document.getElementById('feedbackCard');
+  card.className = 'feedback-card lose';
+  document.getElementById('feedbackEmoji').textContent = '😢';
+  document.getElementById('feedbackTitle').textContent = 'Salah!';
+  document.getElementById('feedbackWord').textContent = q.word;
+  document.getElementById('feedbackMsg').textContent = `Jawapan: "${q.word}"\nBaki nyawa: ${Math.max(0, state.lives - 1)} ❤️`;
+  document.getElementById('feedbackOverlay').classList.add('show');
+  if (state.lives - 1 > 0) {
+    document.querySelector('#feedbackOverlay .btn-next').style.display = 'block';
+  } else {
+    document.querySelector('#feedbackOverlay .btn-next').style.display = 'none';
+  }
+}
+
+function hideFeedback() {
+  document.getElementById('feedbackOverlay').classList.remove('show');
+  document.querySelector('#feedbackOverlay .btn-next').style.display = 'block';
+}
+
+function nextQuestion() {
+  hideFeedback();
+  state.currentQ++;
+  state.isChecking = false;
+  if (state.currentQ >= state.shuffledQ.length) {
+    showVictory();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ===== UI UPDATES =====
+function updateScoreDisplay() {
+  document.getElementById('scoreDisplay').textContent = state.score;
+}
+
+function updateLivesDisplay() {
+  const icons = document.querySelectorAll('.life-icon');
+  icons.forEach((icon, i) => {
+    icon.classList.toggle('lost', i >= state.lives);
+  });
+}
+
+function updateNyawaBar() {
+  const pct = (state.lives / state.maxLives) * 100;
+  const bar = document.getElementById('nyawaBar');
+  bar.style.width = pct + '%';
+  if (pct > 60) bar.style.background = 'linear-gradient(90deg, #52b788, #e9c46a)';
+  else if (pct > 30) bar.style.background = 'linear-gradient(90deg, #f4a261, #e9c46a)';
+  else bar.style.background = 'linear-gradient(90deg, #e63946, #f4a261)';
+}
+
+// ===== CONFETTI =====
+function spawnConfetti() {
+  const colors = ['#52b788','#e9c46a','#f4a261','#ffffff','#2d6a4f'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = (20 + Math.random() * 60) + '%';
+    el.style.top = (20 + Math.random() * 30) + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = (Math.random() * 0.4) + 's';
+    el.style.width = el.style.height = (6 + Math.random() * 10) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+  }
+}
+
+// ===== GAME OVER =====
+function gameOver() {
+  document.getElementById('gameoverScore').textContent = '🏆 Markah Akhir: ' + state.score;
+  document.getElementById('gameoverQNum').textContent = '📝 Soalan Dijawab: ' + state.answered;
+  const msgs = [
+    `Jangan putus asa, ${state.name}! Cuba lagi untuk capai markah lebih tinggi.`,
+    `Sarawak masih banyak misteri! Belajar lebih dan cuba semula, ${state.name}!`,
+    `3 kesilapan sudah dilakukan. Ingat semula flora dan fauna Sarawak!`
+  ];
+  document.getElementById('gameoverMsg').textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById('gameoverEmoji').textContent = state.score > 500 ? '😢' : '💔';
+  showScreen('gameoverScreen');
+}
+
+// ===== VICTORY =====
+function showVictory() {
+  document.getElementById('gameoverScore').textContent = '🏆 Markah Akhir: ' + state.score;
+  document.getElementById('gameoverQNum').textContent = '🎉 Semua ' + state.shuffledQ.length + ' soalan dijawab dengan jayanya!';
+  document.getElementById('gameoverMsg').textContent = `Tahniah ${state.name}! Anda telah menamatkan semua soalan! Anda adalah Pakar Sarawak sejati! 🌿`;
+  document.getElementById('gameoverEmoji').textContent = '🏆';
+  document.getElementById('gameoverTitle') && (document.querySelector('#gameoverScreen .gameover-title').textContent = 'TAHNIAH!');
+  document.querySelector('#gameoverScreen .gameover-title').style.color = 'var(--gold)';
+  spawnConfetti();
+  showScreen('gameoverScreen');
+}
+
+function restartGame() {
+  resetState();
+  document.getElementById('displayName').textContent = state.name;
+  showScreen('gameScreen');
+  loadQuestion();
+}
+
+function goToReg() {
+  showScreen('regScreen');
+}
+
+// ===== KEYBOARD SUPPORT =====
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Backspace') { deleteLastLetter(); return; }
+  if (e.key === 'Enter') { checkAnswer(); return; }
+  const l = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(l)) { playKeyPress(); pressLetter(l); }
+});
+
+// ===== INIT =====
+initLeaves();
+</script>
+</body>
+</html>
